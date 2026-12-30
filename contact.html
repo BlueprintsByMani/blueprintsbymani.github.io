@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Contact – Blueprints by Mani</title>
+<meta name="description" content="Write to Blueprints by Mani about a game or app: bug reports, translation errors, questions and ideas.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- Diese Seite öffnen auch die Apps (Website-Knopf, Hinweis zu Übersetzungen): kein Verweis auf die Startseite und keine Zahlungsdienste (Google Play).
+     Das Formular sendet nichts selbst: Der Knopf ist ein mailto-Link, den das Skript unten beim Ausfüllen neu zusammensetzt. -->
+<header class="top">
+  <div class="wrap">
+    <div class="marke"><img class="fav" src="favicon.svg" width="32" height="32" alt=""><img class="wm" src="assets/bbm-schriftzug.svg" width="316" height="36" alt="Blueprints by Mani"></div>
+    <nav class="nav" aria-label="Legal"><a href="impressum.html">Legal notice</a><a href="privacy.html">Privacy policy</a></nav>
+  </div>
+</header>
+
+<main class="wrap legal kontakt">
+  <p class="zurueck-zeile" hidden><a class="btn btn2 zurueck">← Back to start page</a></p>
+  <h1>Contact</h1>
+  <p class="stand">Found a bug or a translation error, or have a question or an idea? Choose the app and the topic. Your email app then opens with everything filled in.</p>
+
+  <form class="kf" id="kf">
+    <div class="feld">
+      <label for="app">App</label>
+      <select id="app" name="app">
+        <option value="after-the-rift">After the Rift</option>
+        <option value="berufskompass">Berufskompass</option>
+        <option value="vertragskompass">Vertragskompass</option>
+        <option value="other">Something else</option>
+      </select>
+    </div>
+    <div class="feld">
+      <label for="topic">Topic</label>
+      <select id="topic" name="topic">
+        <option value="bug">Bug report</option>
+        <option value="translation">Translation error</option>
+        <option value="question">Question</option>
+        <option value="idea">Idea or feedback</option>
+        <option value="privacy">Privacy request</option>
+        <option value="other">Other</option>
+      </select>
+    </div>
+    <div class="feld">
+      <label for="msg">Message <span class="opt">(optional, you can also write it in your email app)</span></label>
+      <textarea id="msg" name="msg" rows="7" maxlength="2000" spellcheck="true"></textarea>
+    </div>
+    <div class="feld" id="info-box" hidden>
+      <span class="lab">Details from the game</span>
+      <p class="info" id="info"></p>
+    </div>
+    <div class="aktion">
+      <a class="btn" id="senden" href="mailto:mani.bbm@proton.me?subject=%5BAfter%20the%20Rift%5D%20Bug%20report">Open email app</a>
+    </div>
+    <p class="klein">Nothing is sent from this page. Your email app opens with the address, the subject and your text, and you decide there whether to send it.</p>
+    <p class="klein" id="lang-hinweis" hidden>Your message is long. If your email app does not open, copy the text below and paste it into a new email.</p>
+  </form>
+
+  <h2>No email app?</h2>
+  <p>Write to <b class="nb">mani.bbm@proton.me</b> with the subject <b id="betreff">[After the Rift] Bug report</b>.</p>
+  <p class="aktion"><button type="button" class="btn btn2" id="kopieren">Copy address, subject and text</button> <span class="klein" id="kopiert" role="status"></span></p>
+  <p class="klein">How we handle your message: <a href="privacy.html#contact">privacy policy, section&nbsp;5</a>.</p>
+  <p class="zurueck-zeile" hidden><a class="btn btn2 zurueck">← Back to start page</a></p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>© 2027 Blueprints by Mani</span>
+    <span><a href="impressum.html">Legal&nbsp;notice</a> · Privacy&nbsp;policy: <a href="privacy.html">English</a> / <a href="datenschutz.html" lang="de">Deutsch</a></span>
+  </div>
+</footer>
+
+<script src="kontakt.js"></script>
+<script src="zurueck.js"></script>
+</body>
+</html>
