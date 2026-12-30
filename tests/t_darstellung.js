@@ -42,35 +42,46 @@ const MIN_TIPP = 48;   // Mindesthöhe eines Knopfs in CSS-Pixeln (Android-Empfe
         check(t + ': Symbol 114 px', r.sym === 114, r.sym);
       }
       if (s === 'contact.html') {
-        const h = await p.evaluate(() => [...document.querySelectorAll('.btn:not(.zurueck), .kf select, .kf textarea')].map(e => Math.round(e.getBoundingClientRect().height)));
-        check(t + ': Knöpfe und Felder mindestens ' + MIN_TIPP + ' px hoch', h.length === 5 && h.every(x => x >= MIN_TIPP), h);
+        const h = await p.evaluate(() => [...document.querySelectorAll('#senden, .kf select, .kf textarea')].map(e => Math.round(e.getBoundingClientRect().height)));
+        check(t + ': Knöpfe und Felder mindestens ' + MIN_TIPP + ' px hoch', h.length === 4 && h.every(x => x >= MIN_TIPP), h);
       }
     }
     await ctx.close();
   }
-  // Kontaktformular: Anwendung und Thema im Betreff, Angaben aus dem Spiel im Text, nur bekannte Werte aus der Adresse
+  // Kontaktformular: sendet direkt. Google ist hier nachgestellt, der echte Versand wird nach dem Einrichten von Hand geprüft
   const ctx = await b.newContext({viewport: {width: 390, height: 800}});
   const p = await ctx.newPage();
-  const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error') errs.push(m.text()); });
+  const errs = []; p.on('pageerror', e => errs.push(String(e)));
   const datei = 'file://' + path.join(ROOT, 'contact.html');
-  const lesen = () => p.evaluate(() => { const u = new URL(document.getElementById('senden').href); const q = new URLSearchParams(u.search);
-    return {an: u.pathname, betreff: q.get('subject'), text: q.get('body'), infoBox: getComputedStyle(document.getElementById('info-box')).display !== 'none', info: document.getElementById('info').textContent,
-      sichtbar: document.getElementById('betreff').textContent, lang: getComputedStyle(document.getElementById('lang-hinweis')).display !== 'none'}; });
-  await p.goto(datei);
-  let r = await lesen();
-  check('Kontakt: Adresse und Grundbetreff', r.an === 'mani.bbm@proton.me' && r.betreff === '[After the Rift] Bug report' && r.sichtbar === r.betreff && /App: After the Rift/.test(r.text) && !r.info && !r.infoBox, r);
+  let antwort = {status: 200, body: '{"success":true}'}, post = [];
+  const ZIEL = 'https://script.google.com/macros/s/TEST/exec';
+  await p.route('**/kontakt.js', r => r.fulfill({contentType: 'text/javascript', body: require('fs').readFileSync(path.join(ROOT, 'kontakt.js'), 'utf8').replace(/var ZIEL = '[^']*'/, "var ZIEL = '" + ZIEL + "'")}));
+  await p.route('https://script.google.com/**', async r => { post.push(r.request().postData() || ''); if (antwort === null) return r.abort();
+    await r.fulfill({status: antwort.status, body: antwort.body, contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'}}); });
+  const lage = () => p.evaluate(() => { const s = id => { const q = document.getElementById(id).getBoundingClientRect(); return q.height > 0; };
+    return {gesendet: s('gesendet'), fehler: s('fehler'), form: s('formular'), info: document.getElementById('info').textContent, msg: document.getElementById('msg').value, zu: document.getElementById('senden').disabled}; });
+  const angaben = d => { try { return JSON.parse(d); } catch (e) { return {}; } };
   await p.goto(datei + '?app=after-the-rift&topic=translation&v=00.73&lang=ru&pf=android');
-  r = await lesen();
-  check('Kontakt: Angaben aus dem Spiel in Betreff und Text', r.betreff === '[After the Rift] Translation error' && /Version: 00\.73\r\nGame language: Russian\r\nPlatform: Android app/.test(r.text) && r.info === 'Version: 00.73 · Game language: Russian · Platform: Android app' && r.infoBox, r);
+  await p.click('#senden');
+  check('Kontakt: ohne Nachricht wird nichts gesendet', post.length === 0, post.length);
+  await p.fill('#msg', 'Hallo Mani'); await p.click('#senden'); await p.waitForTimeout(300);
+  let r = await lage();
+  check('Kontakt: Meldung nach dem Senden', r.gesendet && !r.form && !r.fehler && post.length === 1, r);
+  const an = angaben(post[0]);
+  check('Kontakt: alle Angaben in der Nachricht', an.app === 'After the Rift' && an.topic === 'Translation error' && an.message === 'Hallo Mani' && /00\.73.*Russian.*Android app/.test(an.details) && Object.keys(an).length === 4, post[0]);
+  for (const [name, a] of [['Ablehnung', {status: 429, body: '{"success":false}'}], ['success false', {status: 200, body: '{"success":false}'}], ['kein Netz', null]]) {
+    antwort = a; await p.goto(datei); await p.fill('#msg', 'bleibt stehen'); await p.click('#senden'); await p.waitForTimeout(300);
+    r = await lage();
+    check('Kontakt: Fehler bei ' + name + ', Text bleibt stehen', r.fehler && r.form && !r.gesendet && !r.zu && r.msg === 'bleibt stehen', r);
+  }
+  antwort = {status: 200, body: '{"success":true}'}; post = [];
+  await p.click('#senden'); await p.waitForTimeout(300); await p.click('#nochmal'); r = await lage();
+  check('Kontakt: zweiter Versuch und weitere Nachricht', post.length === 1 && r.form && !r.gesendet && r.msg === '', r);
   await p.goto(datei + '?app=x&topic=%3Cb%3E&v=1.2.3&lang=xx&pf=%3Cscript%3E');
-  r = await lesen();
-  check('Kontakt: unbekannte Werte aus der Adresse werden nicht übernommen', r.betreff === '[After the Rift] Bug report' && !r.info && !r.infoBox && !/<|xx|1\.2\.3/.test(r.text), r);
-  await p.selectOption('#app', 'other'); await p.selectOption('#topic', 'question'); await p.fill('#msg', 'Hallo Mani,\nwie geht das?');
-  r = await lesen();
-  check('Kontakt: Auswahl und Nachricht landen im Link', r.betreff === '[Blueprints by Mani] Question' && r.text.indexOf('Hallo Mani,\r\nwie geht das?\r\n\r\n--\r\nApp: Blueprints by Mani') === 0 && !r.lang, r);
-  await p.fill('#msg', 'Длинный текст '.repeat(40));
-  r = await lesen();
-  check('Kontakt: Hinweis bei sehr langem Link', r.lang, r.lang);
+  r = await lage();
+  check('Kontakt: unbekannte Werte aus der Adresse werden nicht übernommen', !r.info, r);
+  post = []; await p.fill('#msg', 'Spam'); await p.evaluate(() => { document.getElementById('website').value = 'x'; }); await p.click('#senden'); await p.waitForTimeout(200);
+  check('Kontakt: Spam-Falle sendet nichts', post.length === 0, post.length);
   // alle drei Anwendungen auswählbar; Auswahlliste und Skript müssen dieselben kennen
   const js = require('fs').readFileSync(path.join(ROOT, 'kontakt.js'), 'utf8');
   const imSkript = [.../var APPS = \{(.*?)\};/.exec(js)[1].matchAll(/'([\w-]+)':/g)].map(m => m[1]);

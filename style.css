@@ -103,9 +103,9 @@ address{font-style:normal}
 .feld{display:grid;gap:6px;min-width:0}
 .feld label,.feld .lab{font-weight:700;font-size:16px}
 .feld .opt{font-weight:400;color:var(--mute);font-size:14px}
-.kf select,.kf textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:0;padding:10px 12px;width:100%;min-height:48px}
+.kf select,.kf textarea,.kf input{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:0;padding:10px 12px;width:100%;min-height:48px}
 .kf textarea{resize:vertical;line-height:1.5}
-.kf select:focus-visible,.kf textarea:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
+.kf select:focus-visible,.kf textarea:focus-visible,.kf input:focus-visible{outline:3px solid var(--vio);outline-offset:2px}
 .info{margin:0;padding:10px 12px;background:var(--soft);border:1px solid var(--line);color:var(--mute);font-size:15px}
 .aktion{margin:4px 0 0;display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 22px;font:inherit;font-weight:700;
@@ -117,8 +117,13 @@ address{font-style:normal}
 .btn2{background:var(--bg);color:var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .btn2:hover{color:var(--ink);box-shadow:6px 6px 0 var(--ink)}
 .btn2:active{box-shadow:2px 2px 0 var(--ink)}
+.btn:disabled{opacity:.6;cursor:default;transform:none}
+.meldung{margin:0;padding:14px 16px;background:var(--soft);border:2px solid var(--ink);max-width:560px}
+.meldung p{margin:0 0 10px}
+.meldung p:last-child{margin:14px 0 4px}
+.falle{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .zurueck-zeile{margin:0 0 28px}
-.legal h2~.zurueck-zeile,.kontakt h2~.zurueck-zeile{margin:44px 0 0}
+.legal h2~.zurueck-zeile,.kontakt noscript~.zurueck-zeile{margin:44px 0 0}
 .klein{color:var(--mute);font-size:15px;margin:0}
 .kontakt h2{margin-top:44px}
 .kontakt p.aktion{margin:18px 0 22px}

@@ -228,19 +228,20 @@ def linkseite():
 
 
 def kontakt():
-    """Eine Mail-Adresse für alles: das Formular schreibt an dieselbe Adresse wie das Impressum."""
+    """Formular schreibt in eine private Google-Tabelle; die Firmen-Mail steht nur für den Fehlerfall da."""
     if not (os.path.exists('contact.html') and os.path.exists('impressum.html')):
         return
-    k, imp, bef = lies('contact.html') + lies('kontakt.js'), lies('impressum.html'), []
-    m = re.search(r"var MAIL = '([^']+)'", k)
+    k, js, imp, bef = lies('contact.html'), lies('kontakt.js'), lies('impressum.html'), []
     i = re.search(r'href="mailto:([^"?]+)"', imp)
-    if not m or not i:
-        bef.append('Adresse im Formular oder im Impressum nicht gefunden')
-    else:
-        if m.group(1) != i.group(1):
-            bef.append('Formular schreibt an %s, Impressum nennt %s' % (m.group(1), i.group(1)))
-        if not re.search(r'id="senden" href="mailto:%s\?subject=' % re.escape(m.group(1)), k):
-            bef.append('Knopf „Open email app“ ohne mailto-Adresse mit Betreff (gilt auch ohne Skript)')
+    if not i or set(re.findall(r'href="mailto:([^"?]+)', k)) != {i.group(1)}:
+        bef.append('Mail-Adresse im Formular weicht vom Impressum ab')
+    if not re.search(r"ZIEL = 'https://script\.google\.com/macros/s/[\w-]+/exec'", js):
+        bef.append('Adresse der Web-App fehlt (kontakt.js, ZIEL)')
+    if "connect-src https://script.google.com https://script.googleusercontent.com;" not in k:
+        bef.append('Content-Security-Policy erlaubt das Senden an Google nicht')
+    for p in ('privacy.html', 'datenschutz.html'):
+        if not re.search(r'(Tabelle bei Google|Google spreadsheet)', lies(p)):
+            bef.append(p + ' nennt die Google-Tabelle nicht')
     melde('Kontaktformular', bef)
 
 
@@ -313,6 +314,8 @@ def main():
     stil()
     symbole()
     dokumente()
+    r = subprocess.run(['node', 'tests/t_google.js'], capture_output=True, text=True)
+    melde('Google-Skript', [] if r.returncode == 0 else (r.stdout + r.stderr).strip().split('\n')[-8:])
     darstellung()
     print('\n' + ('ALLES OK' if not fehler else 'NICHT IN ORDNUNG (%d Befunde)' % len(fehler)))
     return 1 if fehler else 0

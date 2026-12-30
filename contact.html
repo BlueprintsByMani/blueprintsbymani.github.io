@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; script-src 'self'; connect-src https://script.google.com https://script.googleusercontent.com; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
 <title>Contact – Blueprints by Mani</title>
@@ -14,7 +14,7 @@
 </head>
 <body>
 <!-- Diese Seite öffnen auch die Apps (Website-Knopf, Hinweis zu Übersetzungen): kein Verweis auf die Startseite und keine Zahlungsdienste (Google Play).
-     Das Formular sendet nichts selbst: Der Knopf ist ein mailto-Link, den das Skript unten beim Ausfüllen neu zusammensetzt. -->
+     Das Formular sendet direkt in eine private Google-Tabelle (kontakt.js, google/kontakt.gs), ohne E-Mail-Programm. -->
 <header class="top">
   <div class="wrap">
     <div class="marke"><img class="fav" src="favicon.svg" width="32" height="32" alt=""><img class="wm" src="assets/bbm-schriftzug.svg" width="316" height="36" alt="Blueprints by Mani"></div>
@@ -25,8 +25,9 @@
 <main class="wrap legal kontakt">
   <p class="zurueck-zeile" hidden><a class="btn btn2 zurueck">← Back to start page</a></p>
   <h1>Contact</h1>
-  <p class="stand">Found a bug or a translation error, or have a question or an idea? Choose the app and the topic. Your email app then opens with everything filled in.</p>
+  <p class="stand">Found a bug or a translation error, or have a question or an idea? Choose the app and the topic and send us your message.</p>
 
+  <div id="formular">
   <form class="kf" id="kf">
     <div class="feld">
       <label for="app">App</label>
@@ -49,24 +50,27 @@
       </select>
     </div>
     <div class="feld">
-      <label for="msg">Message <span class="opt">(optional, you can also write it in your email app)</span></label>
-      <textarea id="msg" name="msg" rows="7" maxlength="2000" spellcheck="true"></textarea>
+      <label for="msg">Message <span class="opt">(please do not include personal data)</span></label>
+      <textarea id="msg" name="msg" rows="7" maxlength="4000" spellcheck="true" required></textarea>
     </div>
+    <div class="falle" aria-hidden="true"><label for="website">Leave this field empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
     <div class="feld" id="info-box" hidden>
       <span class="lab">Details from the game</span>
       <p class="info" id="info"></p>
     </div>
+    <p class="meldung" id="fehler" role="alert" hidden>Your message could not be sent. Please try again in a moment or write to <a href="mailto:mani.bbm@proton.me">mani.bbm@proton.me</a>.</p>
     <div class="aktion">
-      <a class="btn" id="senden" href="mailto:mani.bbm@proton.me?subject=%5BAfter%20the%20Rift%5D%20Bug%20report">Open email app</a>
+      <button type="submit" class="btn" id="senden">Send message</button>
     </div>
-    <p class="klein">Nothing is sent from this page. Your email app opens with the address, the subject and your text, and you decide there whether to send it.</p>
-    <p class="klein" id="lang-hinweis" hidden>Your message is long. If your email app does not open, copy the text below and paste it into a new email.</p>
+    <p class="klein">Your message is stored with Google. How we handle it: <a href="privacy.html#contact">privacy policy, section&nbsp;5</a>. If you would like a reply, write to <a href="mailto:mani.bbm@proton.me">mani.bbm@proton.me</a> instead.</p>
   </form>
-
-  <h2>No email app?</h2>
-  <p>Write to <b class="nb">mani.bbm@proton.me</b> with the subject <b id="betreff">[After the Rift] Bug report</b>.</p>
-  <p class="aktion"><button type="button" class="btn btn2" id="kopieren">Copy address, subject and text</button> <span class="klein" id="kopiert" role="status"></span></p>
-  <p class="klein">How we handle your message: <a href="privacy.html#contact">privacy policy, section&nbsp;5</a>.</p>
+  </div>
+  <div class="meldung" id="gesendet" role="status" tabindex="-1" hidden>
+    <p><b>Thank you, your message has been sent.</b></p>
+    <p>We read all messages, but cannot reply to this form.</p>
+    <p class="aktion"><button type="button" class="btn btn2" id="nochmal">Write another message</button></p>
+  </div>
+  <noscript><p class="meldung">This form needs JavaScript. You can also write to <a href="mailto:mani.bbm@proton.me">mani.bbm@proton.me</a>.</p></noscript>
   <p class="zurueck-zeile" hidden><a class="btn btn2 zurueck">← Back to start page</a></p>
 </main>
 
